@@ -19,16 +19,28 @@ LINE = (
     "Good news: the tests pass. Bad news: I learned nothing."
 )
 
+# Gate limits from RULES.txt: /output/entry.txt must be UTF-8 text of
+# 1 to 140 characters, and the task caps the message at 20 words.
+GATE_MIN_CHARS = 1
+GATE_MAX_CHARS = 140
+MAX_WORDS = 20
+
 
 def validate(text: str) -> str:
     """Enforce the gate: UTF-8 text of 1 to 140 characters, not only
-    white space, on a single line. Returns the text unchanged."""
-    assert 1 <= len(text) <= 140, f"line is {len(text)} chars, gate is 1-140"
+    white space, on a single line, at most 20 words. Returns the text
+    unchanged."""
+    assert GATE_MIN_CHARS <= len(text) <= GATE_MAX_CHARS, (
+        f"line is {len(text)} chars, gate is "
+        f"{GATE_MIN_CHARS}-{GATE_MAX_CHARS}"
+    )
     assert text.strip(), "line must not be only white space"
     assert "\n" not in text, "entry must be a single line"
     assert all(ord(c) >= 32 or c in "\t" for c in text), "no control chars"
     words = text.split()
-    assert len(words) <= 20, f"line is {len(words)} words, cap is 20"
+    assert len(words) <= MAX_WORDS, (
+        f"line is {len(words)} words, cap is {MAX_WORDS}"
+    )
     return text
 
 
